@@ -198,3 +198,44 @@ def test_anonymous_callers_are_not_remembered(marked_wav, tmp_path):
         memory.set(who, station.id)
         assert memory.get(who) is None
     station.stop()
+
+
+class SlowStation(Station):
+    """ffmpeg that takes a while to produce its first frame, like a deep
+    seek into a long mp3 (0.5-1.5 s measured)."""
+
+    def __init__(self, *args, delay: float = 1.5, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.delay = delay
+        self.spawns = 0
+
+    def _spawn(self, frame):
+        # Only seeks are slow; restarting at the loop point (0 s) is instant,
+        # and the short test file may loop during the test.
+        if frame % self.frames:
+            self.spawns += 1
+            time.sleep(self.delay)
+        return super()._spawn(frame)
+
+
+def test_static_covers_a_slow_decoder_start(marked_wav):
+    """Regression: a fresh station played static, then silence, then music."""
+    station = SlowStation(0, "slow", marked_wav, SECONDS, RATE, idle_grace_s=0.2)
+    static = make_static(RATE, 0.5)
+    tuner = Tuner(Dial([station]), "101", None, static, 5)
+    out = []
+    try:
+        t0 = time.monotonic()
+        for i in range(150):                      # 3 s, paced like the media clock
+            out.append(tuner.next_frame())
+            time.sleep(max(0.0, t0 + (i + 1) * 0.02 - time.monotonic()))
+    finally:
+        tuner.close()
+        station.stop()
+    assert station.silence not in out, "silence gap between static and station"
+    first = next(i for i, f in enumerate(out) if len(set(array.array("h", f))) == 1)
+    # Station audio started, and every frame after the fade-in is the station.
+    assert first < 120
+    for data in out[first + 3:]:
+        frame_value(data)
+    assert station.spawns == 1, "the decoder re-seeked while starting up"

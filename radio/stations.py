@@ -42,7 +42,12 @@ AUDIO_SUFFIXES = {".mp3", ".flac", ".ogg", ".opus", ".m4a", ".aac", ".wav", ".wm
 AHEAD_FRAMES = 3 * FRAMES_PER_SECOND
 BEHIND_FRAMES = 2 * FRAMES_PER_SECOND
 # A decoder further than this from where listeners are seeks instead.
-SEEK_SLACK_FRAMES = FRAMES_PER_SECOND
+# Behind is allowed much more: a seek deep into a long mp3 takes ffmpeg up to
+# a couple of seconds before the first frame, and after that it decodes at
+# ~100x real time, so it catches up on its own in a few milliseconds.
+# Re-seeking instead would start the same slow seek over, forever.
+SEEK_SLACK_AHEAD_FRAMES = FRAMES_PER_SECOND
+SEEK_SLACK_BEHIND_FRAMES = 30 * FRAMES_PER_SECOND
 
 
 def station_name(stem: str) -> str:
@@ -194,8 +199,8 @@ class Station:
                         self._buf.popleft()
                         self._base += 1
                     in_step = (proc is not None
-                               and live - SEEK_SLACK_FRAMES <= next_frame
-                               <= live + AHEAD_FRAMES + SEEK_SLACK_FRAMES)
+                               and live - SEEK_SLACK_BEHIND_FRAMES <= next_frame
+                               <= live + AHEAD_FRAMES + SEEK_SLACK_AHEAD_FRAMES)
                     if not in_step:
                         # First start, or the clock jumped: start over at now.
                         self._buf.clear()

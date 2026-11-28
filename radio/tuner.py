@@ -32,6 +32,11 @@ DIGIT_TIMEOUT_FRAMES = int(1.5 * FRAMES_PER_SECOND)
 # Re-anchor to the wall clock when a caller drifts more than this.
 RESYNC_EVERY_FRAMES = FRAMES_PER_SECOND
 RESYNC_SLACK_FRAMES = 3
+# Static keeps going until the station's decoder delivers (a fresh station
+# takes up to a couple of seconds to seek); past this something is broken,
+# and the caller hears silence instead of endless static.
+MAX_STATIC_FRAMES = 10 * FRAMES_PER_SECOND
+FADE_FRAMES = 3
 
 
 def make_static(sample_rate: int, seconds: float = 2.0, seed: int = 2077) -> list[bytes]:
@@ -133,6 +138,7 @@ class Tuner:
         self._digit_age = 0
         self._static_pos = 0
         self._tuning = 0            # frames of static left
+        self._static_frames = 0     # static played since the last tune
         self._cursor = 0            # absolute frame number we play next
         self._since_sync = 0
         self.station: Optional[Station] = None
@@ -171,16 +177,31 @@ class Tuner:
         if self._tuning > 0:
             # Static while the dial moves; the station is already "playing"
             # underneath, so the static costs those frames of the broadcast.
+            # It holds until the station has audio, so a slow decoder start
+            # sounds like a longer tune instead of a gap of silence.
+            self._static_frames += 1
+            if frame is None and self._tuning <= FADE_FRAMES:
+                if self._static_frames > MAX_STATIC_FRAMES:
+                    _LOGGER.warning("%s: %s gave no audio within %d s",
+                                    self.caller, station.name,
+                                    MAX_STATIC_FRAMES // FRAMES_PER_SECOND)
+                    self._tuning = 0
+                    self.misses += 1
+                    return station.silence
+                return self._noise()
             self._tuning -= 1
-            noise = self._static[self._static_pos % len(self._static)]
-            self._static_pos += 1
-            if self._tuning < 3 and frame is not None:
-                return _fade(frame, 1.0 - self._tuning / 3)
-            return noise
+            if self._tuning < FADE_FRAMES and frame is not None:
+                return _fade(frame, 1.0 - self._tuning / FADE_FRAMES)
+            return self._noise()
         if frame is None:
             self.misses += 1
             return station.silence
         return frame
+
+    def _noise(self) -> bytes:
+        noise = self._static[self._static_pos % len(self._static)]
+        self._static_pos += 1
+        return noise
 
     def _handle_keys(self) -> None:
         if self._digits:
@@ -222,7 +243,9 @@ class Tuner:
         self.station = station
         self._cursor = station.live_frame()
         self._since_sync = 0
-        self._tuning = self._tune_frames
+        # Even with TUNE_MS=0 a fresh station gets static until it has audio.
+        self._tuning = max(self._tune_frames, 1)
+        self._static_frames = 0
         _LOGGER.info("%s: tuned to %d/%d %s (at %s)", self.caller or "caller",
                      station.index + 1, len(self.dial), station.name,
                      _clock(station.position_s(self._cursor)))
