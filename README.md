@@ -6,7 +6,8 @@ a station that's "live", mid-song, exactly where it would be if it had been
 broadcasting all along.
 
 > Unofficial fan project, not affiliated with Rockstar Games or Grand Theft
-> Auto. No game audio is included. See [Disclaimer](#disclaimer).
+> Auto. Independently written: it contains no code, audio or other assets from
+> any game. See [Disclaimer](#disclaimer).
 
 - **Live, not on demand.** Each station is a looping audio file with a fixed
   place in its loop for every moment in time. Hang up and call back ten seconds
@@ -121,11 +122,12 @@ Grand Theft Auto franchise in any way. "Grand Theft Auto", "GTA" and the names
 of the in-game radio stations are trademarks of their respective owners and
 are mentioned here only to describe the use case this was built for.
 
-call-in-radio itself is a generic program that plays audio files you supply.
-It contains and distributes no audio, music or other copyrighted material from
-any game. Linking to a third-party YouTube channel is not an endorsement of
-that channel, and you alone are responsible for making sure you have the right
-to use, and to play over your phone system, whatever audio you feed it.
+call-in-radio itself is a generic, independently written program that plays
+audio files you supply. It contains and distributes no code, audio, music or
+other assets from any game. Linking to a third-party YouTube channel is not
+an endorsement of that channel, and you alone are responsible for making sure
+you have the right to use, and to play over your phone system, whatever audio
+you feed it.
 
 ## Limits
 
