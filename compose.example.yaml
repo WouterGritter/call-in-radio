@@ -1,0 +1,22 @@
+# Copy to compose.yaml, point the stations volume at your audio files.
+services:
+  radio:
+    build: .
+    image: call-in-radio
+    restart: unless-stopped
+    # Host networking: RTP uses a whole port range, and the SDP must carry
+    # this host's real address. Docker's port NAT gets in the way of both.
+    network_mode: host
+    env_file: .env
+    volumes:
+      - /path/to/your/stations:/stations:ro
+      - ./data:/data
+    # Optional: keep the password out of .env.
+    #environment:
+    #  SIP_PASSWORD_FILE: /run/secrets/sip_password
+    #secrets:
+    #  - sip_password
+
+#secrets:
+#  sip_password:
+#    file: ./sip_password
