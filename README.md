@@ -107,6 +107,12 @@ SIP_BIND_IP=127.0.0.1 SIP_BIND_PORT=5070 STATIONS_DIR=~/stations \
 
 Unit tests (need ffmpeg on the PATH): `.venv/bin/python -m pytest -q tests`.
 
+## License
+
+Copyright 2026 Wouter Gritter. Licensed under the GNU General Public License
+v3.0 or later (`GPL-3.0-or-later`); see [LICENSE](LICENSE). Each file carries
+an [SPDX](https://spdx.dev/learn/handling-license-info/) header saying so.
+
 ## Disclaimer
 
 This is an unofficial fan project. It is not affiliated with, endorsed by,

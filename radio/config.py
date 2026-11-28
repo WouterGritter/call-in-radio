@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Wouter Gritter
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Settings, all from environment variables.
 
 A bad value stops the service at startup with a message naming the variable,

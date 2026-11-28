@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Wouter Gritter
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stations: looping audio files that behave like live broadcasts.
 
 Every station has a fixed place in its loop for every moment in time:

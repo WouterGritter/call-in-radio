@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Wouter Gritter
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """One caller's radio: which station, the tuning static, the keypad.
 
 Pure Python and clock-driven by `next_frame()`, which the SIP layer calls once

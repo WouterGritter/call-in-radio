@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Wouter Gritter
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Test caller: dial the radio, press keys, record what comes back.
 
     python tools/testcall.py sip:radio@127.0.0.1:5070 -s 10 -k 4:# -k 7:05 -o call.wav

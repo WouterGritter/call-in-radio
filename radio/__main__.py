@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Wouter Gritter
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Entry point: python -m radio"""
 from __future__ import annotations
 

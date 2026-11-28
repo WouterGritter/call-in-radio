@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Wouter Gritter
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """SIP side: register one extension, answer every call, feed it a Tuner.
 
 Threading rules (PJSIP's, easy to get wrong):
