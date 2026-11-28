@@ -58,6 +58,10 @@ def _fade(frame: bytes, gain: float) -> bytes:
     return samples.tobytes()
 
 
+# Caller IDs that don't identify anyone: never remembered.
+ANONYMOUS = {"", "unknown", "anonymous", "restricted", "private", "s"}
+
+
 class Memory:
     """caller -> last station id, saved to a JSON file in the background."""
 
@@ -77,11 +81,13 @@ class Memory:
             threading.Thread(target=self._saver, name="memory", daemon=True).start()
 
     def get(self, caller: str) -> Optional[str]:
+        if caller.lower() in ANONYMOUS:
+            return None
         with self._lock:
             return self._data.get(caller)
 
     def set(self, caller: str, sid: str) -> None:
-        if not caller or self.path is None:
+        if caller.lower() in ANONYMOUS or self.path is None:
             return
         with self._lock:
             if self._data.get(caller) == sid:

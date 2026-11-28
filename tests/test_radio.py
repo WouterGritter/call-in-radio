@@ -186,3 +186,12 @@ def test_memory_remembers_per_caller(marked_wav, tmp_path):
     again.close()
     for s in stations:
         s.stop()
+
+
+def test_anonymous_callers_are_not_remembered(marked_wav, tmp_path):
+    station = make_station(marked_wav, "s0")
+    memory = Memory(tmp_path / "state.json")
+    for who in ("Unknown", "anonymous", ""):
+        memory.set(who, station.id)
+        assert memory.get(who) is None
+    station.stop()
